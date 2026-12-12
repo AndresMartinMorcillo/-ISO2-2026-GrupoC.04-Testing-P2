@@ -74,7 +74,7 @@ public class Problema2 {
             beca = "Beca de Inclusión";
 
         } else if (notaMedia >= 6.5f
-                && notaMedia <= 8.4f
+                && notaMedia < 8.5f
                 && rentaFamiliar < 20000
                 && distDomicilio > 50) {
 
