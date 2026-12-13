@@ -1,5 +1,8 @@
 package com.iso2;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
 import junit.framework.TestCase;
 
 public class Problema2Test extends TestCase {
@@ -106,7 +109,8 @@ public class Problema2Test extends TestCase {
                 caseNumber++;
             }
         }
-        assertEquals("PDF pairwise suite contains 156 cases", 157, caseNumber);
+        int executedCases = caseNumber - 1;
+        assertEquals("PDF pairwise suite contains 156 cases", 156, executedCases);
     }
 
     public void testDecisionCoverageCases() {
@@ -176,6 +180,18 @@ public class Problema2Test extends TestCase {
         } catch (IllegalArgumentException expected) {
             // Expected validation behavior.
         }
+    }
+
+    public void testMainPrintsExampleResult() {
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        try {
+            Problema2.main(new String[0]);
+        } finally {
+            System.setOut(originalOut);
+        }
+        assertEquals(RESIDENCY, output.toString().trim());
     }
 
     private void assertResult(String caseId, TestInput testCase) {
