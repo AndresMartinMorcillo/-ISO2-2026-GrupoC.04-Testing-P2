@@ -1,8 +1,15 @@
 package com.iso2;
 
-import junit.framework.TestCase;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 
-public class Problema2Test extends TestCase {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class Problema2Test {
 
     private static final String NONE = "Ninguna";
     private static final String EXCELLENCE = "Beca de Excelencia";
@@ -38,7 +45,9 @@ public class Problema2Test extends TestCase {
         "0,0,0,0,E;1,1,1,1,E;2,2,2,2,E;3,3,3,3,E;4,4,4,4,E;5,0,5,0,E;6,0,0,0,E;7,0,0,0,E;8,0,0,0,E;9,0,0,0,N;10,0,0,0,N;11,0,0,0,N"
     };
 
-    public void testInvalidEquivalenceBoundaryAndErrorGuessCases() {
+    @Test
+    @DisplayName("NV-01..NV-18: valores no válidos (CE, VL y CJ)")
+    void testInvalidEquivalenceBoundaryAndErrorGuessCases() {
         TestInput[] invalidCases = {
             input(-5.0f, 25000, 20, 0.15f, 1),
             input(-0.01f, 25000, 20, 0.15f, 1),
@@ -65,7 +74,9 @@ public class Problema2Test extends TestCase {
         }
     }
 
-    public void testEachUseCases() {
+    @Test
+    @DisplayName("EU-01..EU-13: each use")
+    void testEachUseCases() {
         TestInput[] cases = {
             input(0.0f, 0, 0, 0.0f, 0, NONE),
             input(3.0f, 5000, 20, 0.15f, 1, NONE),
@@ -87,11 +98,13 @@ public class Problema2Test extends TestCase {
         }
     }
 
-    public void testPairwiseCases() {
+    @Test
+    @DisplayName("PW-1..PW-156: pairwise")
+    void testPairwiseCases() {
         int caseNumber = 1;
         for (int noteIndex = 0; noteIndex < PAIRWISE_BY_NOTE.length; noteIndex++) {
             String[] rows = PAIRWISE_BY_NOTE[noteIndex].split(";");
-            assertEquals("Each note value must have 12 pairwise cases", 12, rows.length);
+            assertEquals(12, rows.length, "Each note value must have 12 pairwise cases");
             for (String row : rows) {
                 String[] values = row.split(",");
                 TestInput testCase = input(
@@ -106,10 +119,13 @@ public class Problema2Test extends TestCase {
                 caseNumber++;
             }
         }
-        assertEquals("PDF pairwise suite contains 156 cases", 157, caseNumber);
+        int executedCases = caseNumber - 1;
+        assertEquals(156, executedCases, "PDF pairwise suite contains 156 cases");
     }
 
-    public void testDecisionCoverageCases() {
+    @Test
+    @DisplayName("DC-01..DC-10: cobertura de decisiones")
+    void testDecisionCoverageCases() {
         TestInput[] cases = {
             input(Float.NaN, 25000, 20, 0.15f, 1),
             input(7.5f, -1, 20, 0.15f, 1),
@@ -132,7 +148,9 @@ public class Problema2Test extends TestCase {
         }
     }
 
-    public void testModifiedConditionDecisionCases() {
+    @Test
+    @DisplayName("MC-01..MC-24: cobertura MC/DC")
+    void testModifiedConditionDecisionCases() {
         TestInput[] cases = {
             input(7.5f, 25000, 20, 0.15f, 1, NONE),
             input(Float.NaN, 25000, 20, 0.15f, 1),
@@ -169,18 +187,32 @@ public class Problema2Test extends TestCase {
         }
     }
 
-    public void testNullStudentIsRejected() {
+    @Test
+    @DisplayName("Estudiante nulo rechazado")
+    void testNullStudentIsRejected() {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new CalculadoraBecas().determinarTipoBeca(null),
+            "A null student must be rejected"
+        );
+    }
+
+    @Test
+    @DisplayName("main imprime el resultado del ejemplo")
+    void testMainPrintsExampleResult() {
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
         try {
-            new CalculadoraBecas().determinarTipoBeca(null);
-            fail("A null student must be rejected");
-        } catch (IllegalArgumentException expected) {
-            // Expected validation behavior.
+            Problema2.main(new String[0]);
+        } finally {
+            System.setOut(originalOut);
         }
+        assertEquals(RESIDENCY, output.toString().trim());
     }
 
     private void assertResult(String caseId, TestInput testCase) {
         assertEquals(
-            caseId,
             testCase.expected,
             Problema2.determinarTipoBeca(
                 testCase.note,
@@ -188,23 +220,23 @@ public class Problema2Test extends TestCase {
                 testCase.distance,
                 testCase.disability,
                 testCase.siblings
-            )
+            ),
+            caseId
         );
     }
 
     private void assertIllegalArgument(String caseId, TestInput testCase) {
-        try {
-            Problema2.determinarTipoBeca(
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> Problema2.determinarTipoBeca(
                 testCase.note,
                 testCase.income,
                 testCase.distance,
                 testCase.disability,
                 testCase.siblings
-            );
-            fail(caseId + " must throw IllegalArgumentException");
-        } catch (IllegalArgumentException expected) {
-            // Expected validation behavior.
-        }
+            ),
+            caseId + " must throw IllegalArgumentException"
+        );
     }
 
     private static TestInput input(
